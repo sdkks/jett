@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-10-11
+
+
 ### Changed
 * Show the zoom keys (`+`/`-`/`0`) in the bottom help line at medium terminal widths, before the open/copy hints (the line's delete hint shortens to `⌫: del` to make room)
 
