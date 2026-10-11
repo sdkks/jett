@@ -175,3 +175,82 @@ fn metadata_failure_still_errors_without_accounting_or_listing_in_dry_run() {
         None
     );
 }
+
+#[test]
+fn deletion_reselects_largest_remaining_folder_so_yank_and_open_stay_live() {
+    let fixture = Fixture::new();
+    fs::create_dir_all(fixture.0.join("folder2")).unwrap();
+    fs::write(fixture.0.join("folder2/child"), vec![0; 512]).unwrap();
+
+    // Dedicated app instead of the shared helper so the test owns the event
+    // receiver and can observe the FlashNotice events that `y` and `o` emit.
+    let (_, _draws, backend) = test_backend_factory(190, 40);
+    let (sender, receiver) = mpsc::sync_channel(10);
+    let mut app = App::new(
+        backend,
+        fixture.0.clone(),
+        sender,
+        true,
+        false,
+        Theme::default(),
+    );
+    for name in ["file", "folder", "folder/child", "folder2", "folder2/child"] {
+        let path = fixture.0.join(name);
+        app.add_entry_to_base_folder(&fs::metadata(&path).unwrap(), path);
+    }
+    app.configure_dry_run(false);
+    app.start_ui();
+
+    select(&mut app, "folder");
+    app.prompt_file_deletion();
+    let UiMode::DeleteFile(file) = app.ui_mode.clone() else {
+        panic!("confirmation required");
+    };
+    handle_keypress_delete_file_mode(
+        KeyEvent::Key(crossterm::event::KeyEvent::new(
+            KeyCode::Char('y'),
+            KeyModifiers::NONE,
+        )),
+        &mut app,
+        file,
+    );
+
+    assert!(!fixture.0.join("folder").exists(), "folder deleted");
+    assert!(matches!(app.ui_mode, UiMode::Normal));
+
+    // The selection must land on the largest remaining folder instead of
+    // being cleared: with no selection, `y`, `o`, and `Backspace` silently
+    // do nothing until the user moves.
+    let selected = app
+        .board
+        .currently_selected()
+        .expect("selection after deletion");
+    assert_eq!(selected.name, "folder2");
+
+    // The deletion itself emits FileDeleted on the event channel; drain it so
+    // the assertions below observe exactly the events produced by `y` and `o`.
+    assert!(matches!(receiver.try_recv(), Ok(Event::FileDeleted)));
+
+    app.yank_selected_path();
+    let notice = match receiver.try_recv() {
+        Ok(Event::FlashNotice(message)) => message,
+        Ok(_) => panic!("expected FlashNotice after yank"),
+        Err(_) => panic!("no event received after yank"),
+    };
+    assert!(
+        notice.starts_with("Copied path") || notice.starts_with("Copy failed"),
+        "unexpected notice: {notice}"
+    );
+
+    app.open_parent_of_selected();
+    let notice = match receiver.try_recv() {
+        Ok(Event::FlashNotice(message)) => message,
+        Ok(_) => panic!("expected FlashNotice after open"),
+        Err(_) => panic!("no event received after open"),
+    };
+    // Both yank prefixes are stable in yank_selected_path; which one appears
+    // depends on whether the environment has a clipboard tool. Success here
+    // renders as "Opening <parent>", but the message may equally be the
+    // platform opener's error (none is installed in the test container).
+    assert!(!notice.is_empty(), "expected a non-empty open notice");
+}

@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ## [Unreleased]
 
+### Fixed
+* Pressing `y` (copy path) or `o` (open folder) right after a deletion no longer does nothing: the selection now moves to the largest remaining folder instead of being cleared
+
 ## [0.1.4] - 2026-10-08
 
 ### Changed

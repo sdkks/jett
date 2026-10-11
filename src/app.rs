@@ -404,7 +404,7 @@ where
                         }
                         self.remove_file_from_ui(file_to_delete);
                         self.ui_mode = UiMode::Normal;
-                        self.render_and_update_board();
+                        self.render_board_after_deletion();
                         let _ = self.event_sender.try_send(Event::FileDeleted);
                     }
                     Err(msg) => {
@@ -441,5 +441,16 @@ where
         self.file_tree.space_freed += file_to_delete.size;
         self.file_tree.delete_file(file_to_delete);
         self.board.reset_selected_index();
+    }
+
+    // Board refresh after a successful deletion. The deleted tile is gone, so
+    // re-select the largest remaining folder in the same frame: leaving the
+    // board with no selection would silently disable the selection-dependent
+    // keys (`y`, `o`, `Backspace`) until the next move.
+    fn render_board_after_deletion(&mut self) {
+        let current_folder = self.file_tree.get_current_folder();
+        self.board.change_files(current_folder);
+        self.board.move_to_largest_folder();
+        self.render();
     }
 }
