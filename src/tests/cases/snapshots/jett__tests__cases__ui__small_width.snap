@@ -1,5 +1,6 @@
 ---
 source: src/tests/cases/ui.rs
+assertion_line: 174
 expression: "&terminal_draw_events_mirror[0]"
 ---
  Total: 20.0K | /tmp/jett_tests/small_width       
@@ -51,4 +52,4 @@ expression: "&terminal_draw_events_mirror[0]"
 │                                                │
 └────────────────────────────────────────────────┘
                                                   
- ←↓↑→: navigate, ⌫: del, <t>: themes  DRY-RUN OFF
+ ←↓↑→/<ENTER>/<ESC>: navigate, ⌫: del DRY-RUN OFF

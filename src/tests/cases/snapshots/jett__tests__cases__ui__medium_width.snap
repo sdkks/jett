@@ -1,5 +1,6 @@
 ---
 source: src/tests/cases/ui.rs
+assertion_line: 134
 expression: "&terminal_draw_events_mirror[0]"
 ---
  Total: 20.0K, freed: 0 | /tmp/jett_tests/medium_width      
@@ -51,4 +52,4 @@ expression: "&terminal_draw_events_mirror[0]"
 │                                                          │
 └──────────────────────────────────────────────────────────┘
                                                             
- ←↓↑→/<ENTER>/<ESC>: navigate, <BACKSPACE>: del DRY-RUN OFF
+ ←↓↑→/<ENTER>/<ESC>: navigate, ⌫: del           DRY-RUN OFF

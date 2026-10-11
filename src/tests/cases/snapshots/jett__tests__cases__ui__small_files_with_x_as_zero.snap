@@ -1,5 +1,6 @@
 ---
 source: src/tests/cases/ui.rs
+assertion_line: 3009
 expression: "&terminal_draw_events_mirror[0]"
 ---
  2.4M | /tmp/jett_tests/small_files_with_x_as_zero
@@ -51,4 +52,4 @@ expression: "&terminal_draw_events_mirror[0]"
 │xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx│
 └────────────────────────────────────────────────┘
                                 (x = Small files) 
- ←↓↑→: navigate, ⌫: del, <t>: themes  DRY-RUN OFF
+ ←↓↑→/<ENTER>/<ESC>: navigate, ⌫: del DRY-RUN OFF

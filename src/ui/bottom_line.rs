@@ -92,9 +92,12 @@ fn render_controls_legend(
             String::from(
                 "<arrows> - move, <ENTER> - enter folder, <ESC> - parent, <BACKSPACE> - delete, <o> - open folder, <y> - copy path, <+/-/0> - zoom, <q> - quit",
             ),
-            String::from("←↓↑→/<ENTER>/<ESC>: navigate, <BACKSPACE>: del"),
+            String::from("←↓↑→/<ENTER>/<ESC>: navigate, ⌫: del"),
         )
     };
+    if max_len >= short_controls_line.chars().count() as u16 + 15 {
+        short_controls_line.push_str(", <+/-/0>: zoom");
+    }
     if max_len >= short_controls_line.chars().count() as u16 + 22 {
         short_controls_line.push_str(", <o>: open, <y>: copy");
     }
