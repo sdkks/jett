@@ -80,8 +80,8 @@ an explicit, written justification in the Makefile comment.
 ## Versioning and changelog (binding)
 
 - Every user-facing change lands with its `CHANGELOG.md` `[Unreleased]`
-  bullet **in the same commit**. See `.pi/skills/changelog/SKILL.md` for the
-  full convention.
+  bullet **in the same commit**. See `.agents/skills/changelog/SKILL.md` for
+  the full convention.
 - Never hand-edit versions or stamp release headings: `make bump-version
   BUMP=patch|minor|major` (or `VERSION=x.y.z`) updates `Cargo.toml`,
   refreshes `Cargo.lock` in the container, and stamps the changelog — or use
@@ -124,7 +124,7 @@ jwalk 0.9, nix 0.31, insta 1.49.
 ## Documentation surfaces (keep in lockstep)
 
 README.md is for users, CONTRIBUTING.md for contributors, AGENTS.md (this
-file) for agents, `.pi/skills/` for agent skills. A material change to the
+file) for agents, `.agents/skills/` for agent skills. A material change to the
 bump/release flow, the make targets, or the test workflow requires a
 same-commit review of the surfaces that describe it — especially the
 changelog skill. A stale skill silently degrades every agent consumer.
